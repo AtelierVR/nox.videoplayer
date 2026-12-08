@@ -22,8 +22,21 @@ namespace Nox.VideoPlayer {
 		string Url { get; set; }
 
 		/// <summary>
+		/// The media opened from a resolved source, with all its formats, or <c>null</c> when the media
+		/// was opened from a direct url (nothing to pick from). Only one flux of the resolve is decoded
+		/// at a time, so this is where the other qualities of the media are listed.
+		/// </summary>
+		IResolve Resolve { get; }
+
+		/// <summary>
 		/// Play an already resolved media at the best compatible quality.
 		/// </summary>
 		void Play(IResolve resolve);
+
+		/// <summary>
+		/// Play an already resolved media at the given quality (the <see cref="IFormat.Quality"/> of one of
+		/// its formats): the media is opened again on that flux.
+		/// </summary>
+		void Play(IResolve resolve, float quality);
 	}
 }

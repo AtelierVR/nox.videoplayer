@@ -153,7 +153,6 @@ namespace Nox.VideoPlayer.Runtime.Handlers {
 				fmt.Container = Global.ToObject(format["container"], "");
 				fmt.Language  = Global.ToObject(format["language"], "");
 				fmt.Bitrate   = Global.ToObject(format["tbr"], 0u);
-				fmt.Quality   = Global.ToObject(format["quality"], 0f);
 				fmt.Headers   = Global.ToObject(format["http_headers"], new Dictionary<string, string>());
 
 				if (fmt is AudioVideoFormat or VideoFormat) {
@@ -171,6 +170,11 @@ namespace Nox.VideoPlayer.Runtime.Handlers {
 					fmt.AudioBitrate = Global.ToObject(format["abr"], 0u);
 					fmt.AudioCodec   = acodec;
 				}
+
+				// yt-dlp stopped filling "quality" for most extractors: the height is the quality of a
+				// video format, and 0 (the lowest) for an audio-only one.
+				var quality = Global.ToObject(format["quality"], 0f);
+				fmt.Quality = quality > 0f ? quality : fmt.Resolution.y;
 
 				if (!string.IsNullOrWhiteSpace(fmt.Url))
 					list.Add(fmt);
