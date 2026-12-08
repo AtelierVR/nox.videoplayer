@@ -79,10 +79,12 @@ namespace Nox.VideoPlayer.Runtime {
 			LanguageManager.AddPack(_lang);
 			VideoPlayerManager.Listen();
 			VideoPlayerResolver.Listen();
+#if !UNITY_WEBGL
 			PrepareAsync().Forget();
+#endif
 			_handlers = new IHandler[] {
-				new Youtube(), 
-				new Twitch(), 
+				new Youtube(),
+				new Twitch(),
 				new Global()
 			};
 			foreach (var handler in _handlers)

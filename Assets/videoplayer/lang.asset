@@ -29,6 +29,8 @@ MonoBehaviour:
       value: ""
     - key: video_player.live
       value: "Live"
+    - key: video_player.no_player
+      value: "No video player available."
     - key: video_player.search.button
       value: "Search"
     - key: video_player.search.details
@@ -59,3 +61,19 @@ MonoBehaviour:
       value: "{0}"
     - key: video_player.search.detail.description
       value: "{0}"
+    - key: video_player.options.title
+      value: "Video settings"
+    - key: video_player.options.video
+      value: "Video quality"
+    - key: video_player.options.audio
+      value: "Audio track"
+    - key: video_player.options.subtitles
+      value: "Subtitles"
+    - key: video_player.options.current
+      value: "{0} (current)"
+    - key: video_player.options.no_track
+      value: "None"
+    - key: video_player.options.no_track_current
+      value: "None (current)"
+    - key: video_player.options.close
+      value: "Close"

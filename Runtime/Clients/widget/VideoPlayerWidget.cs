@@ -1,95 +1,76 @@
-﻿using System.Linq;
-using Cysharp.Threading.Tasks;
-using Nox.CCK.Utils;
-using Nox.UI;
+﻿using System;
+using System.Linq;
+using Nox.UI.Declarative;
 using Nox.UI.Widgets;
 using Nox.VideoPlayer.Runtime.Helpers;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Nox.VideoPlayer.Runtime.Clients {
-	public class VideoPlayerWidget : MonoBehaviour, IWidget {
-		public static string GetDefaultKey()
+	public class VideoPlayerWidget : IWidgetDocument {
+		public static string GetDefaultPath()
 			=> "videoPlayer";
 
-		public string GetKey()
-			=> GetDefaultKey();
+		public static IWidgetGenerator Generator()
+			=> new WidgetGenerator(
+				context => VideoPlayerManager.ActiveVideoPlayers.Any()
+					? new VideoPlayerWidget(context)
+					: null
+			);
 
-		private int _mid;
-		private GameObject _content;
-		private Image _image;
-		private AspectRatioFitter _ratio;
-		private GameObject _container;
+		private readonly IContext _context;
 
-		private void OnClick()
-			=> Client.UiAPI?.SendGoto(_mid, VideoPlayerPage.GetStaticKey());
+		public VideoPlayerWidget(IContext context)
+			=> _context = context;
 
-		public Vector2Int GetSize()
+		public string Path
+			=> GetDefaultPath();
+
+		public Vector2Int Size
 			=> new(2, 2);
 
-		public int GetPriority()
+		public int Priority
 			=> 90;
 
-		public static bool TryMake(IMenu menu, RectTransform parent, out (GameObject, IWidget) values) {
-			var prefab    = Client.GetAsset<GameObject>("ui:prefabs/grid_item.prefab");
-			var instance  = Instantiate(prefab, parent);
-			var component = instance.AddComponent<VideoPlayerWidget>();
-			component._mid = menu.Id;
+		public INode Root
+			=> Ui.Button(
+				UiWidgetCard.Surface(OnClick),
+				Ui.Element(
+					"raw",
+					Ui.Props(
+						("width", "fill"),
+						("height", "fill"),
+						("fit", "cover"),
+						("raycast", false),
+						("texture", new Func<Texture>(CurrentTexture))
+					)
+				),
+				Ui.Column(
+					Ui.Props(
+						("width", "fill"),
+						("height", "fill"),
+						("align", "middle-center"),
+						("raycast", false)
+					),
+					Ui.Image(
+						"icons/play_arrow.png",
+						Ui.Props(
+							("width", "@number/size-icon-tile"),
+							("height", "@number/size-icon-tile"),
+							("aspect", true),
+							("color", "@color/text"),
+							("raycast", false)
+						)
+					)
+				)
+			);
 
-			var button = Reference.GetComponent<Button>("button", instance);
-			button.onClick.AddListener(component.OnClick);
-			instance.name = $"[{component.GetKey()}_{instance.GetId()}]";
-			values        = (instance, component);
-
-			prefab             = Client.GetAsset<GameObject>("ui:prefabs/widget_image.prefab");
-			component._content = Instantiate(prefab, Reference.GetComponent<RectTransform>("content", instance));
-
-
-			var image = Reference.GetComponent<Image>("image", component._content);
-			component._image     = image;
-			component._ratio     = Reference.GetComponent<AspectRatioFitter>("ratio", component._content);
-			component._container = Reference.GetReference("image_container", component._content);
-
-			component.UpdateIcon().Forget();
-
-			return true;
-		}
-
-		public void Update() {
-			var videoplayer = VideoPlayerManager.ActiveVideoPlayers.FirstOrDefault();
-			if (videoplayer == null) {
-				_container.SetActive(false);
-				return;
-			}
-
-			var texture = videoplayer is IVideoPlayerVideo vpt
-				? vpt.Texture
+		private static Texture CurrentTexture()
+			=> VideoPlayerManager.ActiveVideoPlayers.FirstOrDefault() is IVideoPlayerVideo player
+				? player.Texture
 				: null;
 
-			if (!texture || texture.height == 0) {
-				_container.SetActive(false);
-				return;
-			}
-
-			if (!_image.sprite || _image.sprite.texture != texture) {
-				_image.sprite = Sprite.Create(
-					texture,
-					new Rect(0, 0, texture.width, texture.height),
-					new Vector2(0.5f, 0.5f)
-				);
-				var aspect = (float)texture.width / texture.height;
-				if (!Mathf.Approximately(_ratio.aspectRatio, aspect))
-					_ratio.aspectRatio = aspect;
-			}
-
-
-			_container.SetActive(true);
-		}
-
-		private async UniTask UpdateIcon() {
-			var icon      = await Client.GetAssetAsync<Sprite>("ui:icons/play_arrow.png");
-			var labelIcon = Reference.GetComponent<Image>("icon", _content);
-			labelIcon.sprite = icon;
-		}
+		private void OnClick()
+			=> _context?.Tab?.Navigate(VideoPlayerPage.GetStaticKey());
 	}
 }
+

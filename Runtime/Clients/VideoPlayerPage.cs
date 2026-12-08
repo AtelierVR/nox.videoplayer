@@ -27,13 +27,6 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 			return false;
 		}
 
-		static internal IPage OnGotoAction(IMenu menu, object[] context)
-			=> new VideoPlayerPage {
-				_mId      = menu.Id,
-				_context  = context,
-				_selected = T(context, 0, out int id) ? id : 0
-			};
-
 		private int                  _mId;
 		private object[]             _context;
 		private GameObject           _content;
@@ -132,7 +125,7 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 
 		/// <summary>Open the search page acting on the selected player.</summary>
 		internal void OpenSearch()
-			=> Client.UiAPI?.SendGoto(_mId, VideoSearchPage.GetStaticKey(), GetSelectedPlayer()?.GetId() ?? 0);
+			=> Client.UiAPI?.Navigate(_mId, VideoSearchPage.GetStaticKey(), ("video", GetSelectedPlayer()?.GetId() ?? 0));
 
 		internal void OnUpdate()
 			=> _component?.UpdateUI();

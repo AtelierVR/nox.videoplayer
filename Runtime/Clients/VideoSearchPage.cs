@@ -27,13 +27,6 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 			return false;
 		}
 
-		internal static IPage OnGotoAction(IMenu menu, object[] context)
-			=> new VideoSearchPage {
-				_mId      = menu.Id,
-				_context  = context,
-				_selected = T(context, 0, out int id) ? id : 0
-			};
-
 		private int          _mId;
 		private object[]     _context;
 		private GameObject   _content;
