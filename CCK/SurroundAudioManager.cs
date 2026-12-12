@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Nox.CCK.VideoPlayer {
 	[Serializable]
@@ -39,8 +40,8 @@ namespace Nox.CCK.VideoPlayer {
 		private int sampleRate = 48000;
 		
 		// Events
-		public event Action<AudioSpeakerMode> OnAudioModeChanged;
-		public event Action<float> OnVolumeChanged;
+		public readonly UnityEvent<AudioSpeakerMode> OnAudioModeChanged = new();
+		public readonly UnityEvent<float> OnVolumeChanged              = new();
 		
 		private void Awake() {
 			InitializeSupportedConfigurations();
@@ -101,7 +102,7 @@ namespace Nox.CCK.VideoPlayer {
 			
 			currentConfiguration = supportedConfigurations[mode];
 			ApplyAudioConfiguration();
-			OnAudioModeChanged?.Invoke(mode);
+			OnAudioModeChanged.Invoke(mode);
 			
 			Debug.Log($"Configuration audio changée vers: {currentConfiguration.description}");
 			return true;
@@ -212,7 +213,7 @@ namespace Nox.CCK.VideoPlayer {
 		
 		public void SetMasterVolume(float volume) {
 			masterVolume = Mathf.Clamp01(volume);
-			OnVolumeChanged?.Invoke(masterVolume);
+			OnVolumeChanged.Invoke(masterVolume);
 		}
 		
 		public void SetCenterChannelBoost(float boost) {
