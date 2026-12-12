@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "Nox.VideoPlayer.Runtime",
     "rootNamespace": "",
     "references": [
@@ -9,8 +9,7 @@
         "Nox.UI",
         "Nox.CCK.UI",
         "Nox.Terminal",
-        "Unity.TextMeshPro"
-    ],
+        "Unity.TextMeshPro"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false
