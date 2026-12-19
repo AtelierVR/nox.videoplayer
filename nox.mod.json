@@ -31,6 +31,11 @@
       "register": "git+https://github.com/AtelierVR/nox.ui.git"
     },
     {
+      "id": "audio",
+      "type": "depends",
+      "register": "git+https://github.com/AtelierVR/nox.audio.git"
+    },
+    {
       "id": "terminal",
       "type": "depends",
       "version": ">=1.0.0",
@@ -41,6 +46,10 @@
     {
       "type": "after",
       "id": "terminal"
+    },
+    {
+      "type": "after",
+      "id": "ui"
     }
   ],
   "entrypoints": {

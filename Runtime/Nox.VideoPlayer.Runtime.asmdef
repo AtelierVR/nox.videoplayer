@@ -6,6 +6,7 @@
         "UniTask",
         "Nox.VideoPlayer",
         "Nox.CCK.VideoPlayer",
+        "Nox.Audio",
         "Nox.UI",
         "Nox.CCK.UI",
         "Nox.Terminal",

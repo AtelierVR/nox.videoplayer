@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Nox.CCK.Utils;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -77,7 +78,7 @@ namespace Nox.CCK.VideoPlayer {
 		private AudioSource CreateAudioSource(string name) {
 			GameObject audioObj = new GameObject($"AudioChannel_{name}");
 			audioObj.transform.SetParent(transform);
-			AudioSource source = audioObj.AddComponent<AudioSource>();
+			AudioSource source = audioObj.GetOrAddComponent<AudioSource>();
 			source.spatialBlend = 1.0f; // Audio 3D complet
 			source.rolloffMode = AudioRolloffMode.Linear;
 			source.maxDistance = 100f;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Nox.Audio;
 using Nox.CCK.Language;
 using Nox.CCK.UI;
 using Nox.CCK.Utils;
@@ -71,7 +72,8 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 		private bool[] _outputMuted;
 		/// <summary>Menu source the media is played on while the sound is heard from the menu.</summary>
 		private AudioSource _outputSource;
-		private IAudioPlay _outputPlay;
+		private IAudioPlayback _outputPlay;
+		private long _lastTick;
 		/// <summary>Whether the page is hidden: the media is heard from the world meanwhile, the choice is kept.</summary>
 		private bool _soundSuspended;
 
@@ -347,7 +349,7 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 				// root level: the sound must keep playing while the page is hidden behind another one
 				var go = new GameObject("Video Player Menu Audio");
 
-				_outputSource              = go.AddComponent<AudioSource>();
+				_outputSource              = go.GetOrAddComponent<AudioSource>();
 				_outputSource.playOnAwake  = false;
 				_outputSource.loop         = true;
 				_outputSource.spatialBlend = 0f;
@@ -369,6 +371,8 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 		/// are the clock, so the menu never drifts — pausing, buffering and seeking are followed as well.
 		/// </summary>
 		private void FollowMenu() {
+			var stall = AudioFreezeGuard.CheckStall(ref _lastTick);
+
 			if (!_outputSource || _outputWorld.Length == 0)
 				return;
 
@@ -394,7 +398,7 @@ namespace Nox.VideoPlayer.Runtime.Clients {
 				return;
 
 			var drift = Mathf.Abs(_outputSource.timeSamples - clock.timeSamples);
-			if (drift > samples / 4)
+			if (stall || drift > samples / 4)
 				_outputSource.timeSamples = clock.timeSamples;
 		}
 
